@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { MailerLiteLoader } from '@/components/mailerlite-loader'
 import { MAILERLITE_BOOTSTRAP_SRC } from '@/lib/mailerlite'
 import { OPPORTUNITY_TYPES_MARKETING_LIST } from '@/lib/opportunity-constants'
+import { SITE_LAUNCHING_SOON } from '@/lib/site-launch'
 import './globals.css'
 
 const inter = Inter({ 
@@ -28,12 +29,41 @@ const brandDisplay = Cormorant_Garamond({
 
 const siteUrl = "https://www.herkadam.com";
 
+const liveDescription = `Your central hub for discovering global opportunities including ${OPPORTUNITY_TYPES_MARKETING_LIST} for women worldwide.`
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Her Kadam",
-  description: `Your central hub for discovering global opportunities including ${OPPORTUNITY_TYPES_MARKETING_LIST} for women worldwide.`,
-  keywords: ['scholarships', 'fellowships', 'internships', 'grants', 'exchange programs', 'conferences', 'women opportunities', 'global opportunities'],
+  title: SITE_LAUNCHING_SOON ? "Her Kadam — Launching soon" : "Her Kadam",
+  description: SITE_LAUNCHING_SOON ? "Her Kadam is launching soon." : liveDescription,
+  ...(SITE_LAUNCHING_SOON
+    ? {}
+    : {
+        keywords: [
+          'scholarships',
+          'fellowships',
+          'internships',
+          'grants',
+          'exchange programs',
+          'conferences',
+          'women opportunities',
+          'global opportunities',
+        ],
+      }),
   authors: [{ name: "Her Kadam" }],
+  ...(SITE_LAUNCHING_SOON
+    ? {
+        robots: {
+          index: false,
+          follow: false,
+          nocache: true,
+          googleBot: {
+            index: false,
+            follow: false,
+            noimageindex: true,
+          },
+        },
+      }
+    : {}),
   icons: {
     icon: [
       {
@@ -56,7 +86,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Her Kadam",
-    description: `Discover global opportunities for women — ${OPPORTUNITY_TYPES_MARKETING_LIST}.`,
+    description: SITE_LAUNCHING_SOON
+      ? "Her Kadam is launching soon."
+      : `Discover global opportunities for women — ${OPPORTUNITY_TYPES_MARKETING_LIST}.`,
     type: "website",
     url: siteUrl,
   },
@@ -76,12 +108,16 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${brandDisplay.variable}`}>
       <body className="font-sans antialiased">
-        <Script
-          id="mailerlite-bootstrap"
-          src={MAILERLITE_BOOTSTRAP_SRC}
-          strategy="beforeInteractive"
-        />
-        <MailerLiteLoader />
+        {!SITE_LAUNCHING_SOON && (
+          <>
+            <Script
+              id="mailerlite-bootstrap"
+              src={MAILERLITE_BOOTSTRAP_SRC}
+              strategy="beforeInteractive"
+            />
+            <MailerLiteLoader />
+          </>
+        )}
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
